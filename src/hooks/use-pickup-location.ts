@@ -2,7 +2,7 @@ import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
 
 import { currentPlace } from '@/data/places';
-import { CITY_CENTER } from '@/lib/geo';
+import { CITY_CENTER, serviceCoordinate } from '@/lib/geo';
 import { Coordinate, Place } from '@/lib/types';
 
 export function usePickupLocation() {
@@ -25,10 +25,10 @@ export function usePickupLocation() {
         if (!mounted) {
           return;
         }
-        const next = {
+        const next = serviceCoordinate({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
-        };
+        });
         setCoordinate(next);
         setPickup(currentPlace(next));
       } catch {

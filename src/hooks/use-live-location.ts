@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { useEffect, useRef, useState } from 'react';
 
-import { CITY_CENTER } from '@/lib/geo';
+import { CITY_CENTER, serviceCoordinate } from '@/lib/geo';
 import { smoothCoordinate, snapToRoute } from '@/lib/motion';
 import { Coordinate } from '@/lib/types';
 
@@ -30,10 +30,10 @@ export function useLiveLocation(enabled: boolean, route: Coordinate[] = []) {
         accuracy: Location.Accuracy.Balanced,
       });
       if (!cancelled) {
-        const next = {
+        const next = serviceCoordinate({
           latitude: current.coords.latitude,
           longitude: current.coords.longitude,
-        };
+        });
         smoothed.current = next;
         setCoordinate(snapToRoute(next, routeRef.current));
       }
@@ -44,10 +44,10 @@ export function useLiveLocation(enabled: boolean, route: Coordinate[] = []) {
           timeInterval: 2500,
         },
         (position) => {
-          const next = {
+          const next = serviceCoordinate({
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
-          };
+          });
           smoothed.current = smoothCoordinate(smoothed.current, next);
           setCoordinate(snapToRoute(smoothed.current, routeRef.current));
         },

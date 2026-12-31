@@ -8,7 +8,7 @@ import { Pari, Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session-context';
 import { useTrips } from '@/context/trip-context';
 import { useLiveLocation } from '@/hooks/use-live-location';
-import { formatKes } from '@/lib/geo';
+import { formatFare } from '@/lib/geo';
 import { createId, nowIso } from '@/lib/id';
 
 export default function DriverHomeScreen() {
@@ -85,7 +85,7 @@ export default function DriverHomeScreen() {
 
           {offer ? (
             <Text style={styles.fare}>
-              {formatKes(offer.quote.fare)} · {offer.quote.distanceKm.toFixed(1)} km
+              {formatFare(offer.quote.fare)} · {offer.quote.distanceKm.toFixed(1)} km
             </Text>
           ) : null}
 

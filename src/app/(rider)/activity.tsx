@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, Subtitle, Title } from '@/components/ui';
 import { Pari, Spacing } from '@/constants/theme';
 import { useTrips } from '@/context/trip-context';
-import { formatKes } from '@/lib/geo';
+import { formatFare } from '@/lib/geo';
 
 export default function RiderActivityScreen() {
   const { history } = useTrips();
@@ -26,7 +26,7 @@ export default function RiderActivityScreen() {
                 <Text style={styles.route}>
                   {trip.pickup.name} → {trip.dropoff.name}
                 </Text>
-                <Text style={styles.fare}>{formatKes(trip.fare)}</Text>
+                <Text style={styles.fare}>{formatFare(trip.fare)}</Text>
               </View>
               <Text style={styles.meta}>
                 {trip.product.name} · {trip.driver.name} · {trip.distanceKm.toFixed(1)} km

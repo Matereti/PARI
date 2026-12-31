@@ -11,7 +11,7 @@ import { useTrips } from '@/context/trip-context';
 import { RIDE_PRODUCTS } from '@/data/rides';
 import { fetchRoute } from '@/lib/api';
 import { estimateTrip, quoteFare } from '@/lib/fare';
-import { formatKes } from '@/lib/geo';
+import { formatFare } from '@/lib/geo';
 import { Coordinate } from '@/lib/types';
 
 export default function ChooseRideScreen() {
@@ -71,15 +71,15 @@ export default function ChooseRideScreen() {
           {selected.distanceKm.toFixed(1)} km · about {selected.durationMin} min
         </Text>
         <Card style={styles.breakdown}>
-          <Text style={styles.line}>Base fare · {formatKes(selected.base)}</Text>
-          <Text style={styles.line}>Distance · {formatKes(selected.distanceFare)}</Text>
-          <Text style={styles.line}>Time · {formatKes(selected.timeFare)}</Text>
+          <Text style={styles.line}>Base fare · {formatFare(selected.base)}</Text>
+          <Text style={styles.line}>Distance · {formatFare(selected.distanceFare)}</Text>
+          <Text style={styles.line}>Time · {formatFare(selected.timeFare)}</Text>
           {selected.multiplier !== 1 ? (
             <Text style={styles.line}>
               {product.name} · ×{selected.multiplier.toFixed(2)}
             </Text>
           ) : null}
-          <Text style={styles.total}>Total · {formatKes(selected.fare)}</Text>
+          <Text style={styles.total}>Total · {formatFare(selected.fare)}</Text>
         </Card>
         <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
           {RIDE_PRODUCTS.map((item) => {
@@ -99,7 +99,7 @@ export default function ChooseRideScreen() {
                     {item.blurb} · {item.seats} seats
                   </Text>
                 </View>
-                <Text style={styles.price}>{formatKes(estimate.fare)}</Text>
+                <Text style={styles.price}>{formatFare(estimate.fare)}</Text>
               </Pressable>
             );
           })}

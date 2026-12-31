@@ -76,13 +76,13 @@ export function estimateFare({ distanceKm, durationMin, productId }) {
   const product = PRODUCTS[productId] ?? PRODUCTS.go;
   const safeDistance = Math.max(1.2, distanceKm);
   const safeDuration = Math.max(6, durationMin);
-  const base = 180;
-  const perKm = 55;
-  const perMin = 6;
-  const distanceFare = Math.round(safeDistance * perKm);
-  const timeFare = Math.round(safeDuration * perMin);
-  const subtotal = base + distanceFare + timeFare;
-  const fare = Math.round(subtotal * product.multiplier);
+  const base = 4;
+  const perKm = 2;
+  const perMin = 0.25;
+  const distanceFare = Math.round(safeDistance * perKm * 100) / 100;
+  const timeFare = Math.round(safeDuration * perMin * 100) / 100;
+  const subtotal = Math.round((base + distanceFare + timeFare) * 100) / 100;
+  const fare = Math.round(subtotal * product.multiplier * 100) / 100;
   return {
     base,
     distanceFare,

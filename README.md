@@ -5,7 +5,7 @@ PARI is an original rideshare app built with Expo. It has its own name, colors, 
 ## What works now
 
 - Expo Go on SDK 58
-- GPS pickup, with a Nairobi fallback if location is denied
+- GPS pickup in Fiji, with a Suva fallback if location is denied or outside Fiji
 - Draggable pickup pin
 - Destination search, including OpenStreetMap place search through the PARI server
 - Road routing and ETAs through OSRM, with a straight-line fallback if routing is unavailable

@@ -1,9 +1,9 @@
 import { haversineKm } from '@/lib/geo';
 import { Place, RideProduct } from '@/lib/types';
 
-const BASE_FARE = 180;
-const PER_KM = 55;
-const PER_MIN = 6;
+const BASE_FARE = 4;
+const PER_KM = 2;
+const PER_MIN = 0.25;
 
 export type FareQuote = {
   base: number;
@@ -19,16 +19,16 @@ export type FareQuote = {
 export function quoteFare(distanceKm: number, durationMin: number, product: RideProduct): FareQuote {
   const safeDistance = Math.max(1.2, distanceKm);
   const safeDuration = Math.max(6, durationMin);
-  const distanceFare = Math.round(safeDistance * PER_KM);
-  const timeFare = Math.round(safeDuration * PER_MIN);
-  const subtotal = BASE_FARE + distanceFare + timeFare;
+  const distanceFare = Math.round(safeDistance * PER_KM * 100) / 100;
+  const timeFare = Math.round(safeDuration * PER_MIN * 100) / 100;
+  const subtotal = Math.round((BASE_FARE + distanceFare + timeFare) * 100) / 100;
   return {
     base: BASE_FARE,
     distanceFare,
     timeFare,
     subtotal,
     multiplier: product.multiplier,
-    fare: Math.round(subtotal * product.multiplier),
+    fare: Math.round(subtotal * product.multiplier * 100) / 100,
     distanceKm: Number(safeDistance.toFixed(2)),
     durationMin: safeDuration,
   };

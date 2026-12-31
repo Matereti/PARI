@@ -6,7 +6,7 @@ import { RideMap } from '@/components/ride-map';
 import { Card, GhostButton, PrimaryButton } from '@/components/ui';
 import { Pari, Radius, Spacing } from '@/constants/theme';
 import { useTrips } from '@/context/trip-context';
-import { formatKes } from '@/lib/geo';
+import { formatFare } from '@/lib/geo';
 
 const STATUS_COPY = {
   idle: 'No trip',
@@ -52,22 +52,22 @@ export default function TripScreen() {
           {activeTrip.pickup.name} → {activeTrip.dropoff.name}
         </Text>
         <Text style={styles.meta}>
-          {activeTrip.product.name} · {formatKes(activeTrip.fare)}
+          {activeTrip.product.name} · {formatFare(activeTrip.fare)}
           {activeTrip.etaMin ? ` · ETA ${activeTrip.etaMin} min` : ''}
           {connected ? ' · live' : ' · offline fallback'}
         </Text>
 
         {activeTrip.quote ? (
           <Card style={styles.driver}>
-            <Text style={styles.meta}>Base {formatKes(activeTrip.quote.base)}</Text>
-            <Text style={styles.meta}>Distance {formatKes(activeTrip.quote.distanceFare)}</Text>
-            <Text style={styles.meta}>Time {formatKes(activeTrip.quote.timeFare)}</Text>
+            <Text style={styles.meta}>Base {formatFare(activeTrip.quote.base)}</Text>
+            <Text style={styles.meta}>Distance {formatFare(activeTrip.quote.distanceFare)}</Text>
+            <Text style={styles.meta}>Time {formatFare(activeTrip.quote.timeFare)}</Text>
             {activeTrip.quote.multiplier !== 1 ? (
               <Text style={styles.meta}>
                 {activeTrip.product.name} ×{activeTrip.quote.multiplier.toFixed(2)}
               </Text>
             ) : null}
-            <Text style={styles.driverName}>Total {formatKes(activeTrip.quote.fare)}</Text>
+            <Text style={styles.driverName}>Total {formatFare(activeTrip.quote.fare)}</Text>
           </Card>
         ) : null}
 
@@ -104,7 +104,7 @@ export default function TripScreen() {
               ))}
             </View>
             <PrimaryButton
-              label={`Pay ${formatKes(activeTrip.fare)}`}
+              label={`Pay ${formatFare(activeTrip.fare)}`}
               onPress={async () => {
                 await completeRide(rating, payment);
                 router.replace('/(rider)/home');

@@ -93,7 +93,7 @@ async function buildRoute(from, to) {
 
 async function searchPlaces(query) {
   const url =
-    `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=ke&q=` +
+    `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=fj&q=` +
     encodeURIComponent(query);
   const results = await fetchJson(url, { 'User-Agent': 'PARI-rides/1.0' });
   return results.map((item) => ({
@@ -142,7 +142,7 @@ function assignBot(trip) {
     name: 'Amina K.',
     rating: 4.92,
     vehicle: 'Silver hatchback',
-    plate: 'KDA 214P',
+    plate: 'LR 214',
     trips: 1840,
   };
   trip.botCoordinate = start;

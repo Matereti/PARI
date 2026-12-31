@@ -1,16 +1,38 @@
 import { Coordinate } from '@/lib/types';
 
 export const CITY_CENTER: Coordinate = {
-  latitude: -1.286389,
-  longitude: 36.817223,
+  latitude: -18.1415884,
+  longitude: 178.4421662,
 };
 
 export const CITY_BOUNDS = {
-  minLat: -1.36,
-  maxLat: -1.21,
-  minLng: 36.68,
-  maxLng: 36.93,
+  minLat: -18.2,
+  maxLat: -18.02,
+  minLng: 178.38,
+  maxLng: 178.58,
 };
+
+const FIJI_BOUNDS = {
+  minLat: -21.1,
+  maxLat: -12.0,
+  minLng: 176.5,
+  maxLng: 180,
+  wrapMinLng: -180,
+  wrapMaxLng: -178.4,
+};
+
+export function isInFiji(coordinate: Coordinate) {
+  const inLatitude = coordinate.latitude >= FIJI_BOUNDS.minLat && coordinate.latitude <= FIJI_BOUNDS.maxLat;
+  const inMainLongitude =
+    coordinate.longitude >= FIJI_BOUNDS.minLng && coordinate.longitude <= FIJI_BOUNDS.maxLng;
+  const inWrappedLongitude =
+    coordinate.longitude >= FIJI_BOUNDS.wrapMinLng && coordinate.longitude <= FIJI_BOUNDS.wrapMaxLng;
+  return inLatitude && (inMainLongitude || inWrappedLongitude);
+}
+
+export function serviceCoordinate(coordinate: Coordinate) {
+  return isInFiji(coordinate) ? coordinate : CITY_CENTER;
+}
 
 export function haversineKm(a: Coordinate, b: Coordinate) {
   const toRad = (value: number) => (value * Math.PI) / 180;
@@ -44,6 +66,7 @@ export function projectToMap(coordinate: Coordinate, width: number, height: numb
   return { x, y };
 }
 
-export function formatKes(amount: number) {
-  return `KES ${Math.round(amount).toLocaleString('en-KE')}`;
+export function formatFare(amount: number) {
+  const rounded = Math.round(amount * 100) / 100;
+  return Number.isInteger(rounded) ? `FJ$${rounded}` : `FJ$${rounded.toFixed(2)}`;
 }

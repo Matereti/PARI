@@ -17,7 +17,7 @@ import { useSession } from '@/context/session-context';
 import { Role } from '@/lib/types';
 
 const DEMO_CODE = '123456';
-const DEMO_PHONE = '0712345678';
+const DEMO_PHONE = '7012345';
 
 function digitsOnly(value: string) {
   return value.replace(/\D/g, '');
@@ -47,8 +47,8 @@ export default function SignInScreen() {
       setError('Enter your name.');
       return;
     }
-    if (phoneDigits.length < 9) {
-      setError('Enter a phone number with at least 9 digits, for example 0712345678.');
+    if (phoneDigits.length < 7) {
+      setError('Enter a Fiji phone number with at least 7 digits, for example 7012345.');
       return;
     }
     if (trimmedCode !== DEMO_CODE) {
@@ -70,7 +70,7 @@ export default function SignInScreen() {
           <Title>Welcome to PARI</Title>
           <Subtitle>
             This prototype does not send an SMS. Use code {DEMO_CODE} after any name and a phone
-            number with at least 9 digits.
+            Fiji phone number with at least 7 digits.
           </Subtitle>
 
           <Field
@@ -80,7 +80,7 @@ export default function SignInScreen() {
             autoCapitalize="words"
           />
           <Field
-            placeholder="Phone number, e.g. 0712345678"
+            placeholder="Phone number, e.g. 7012345"
             value={phone}
             onChangeText={setPhone}
             keyboardType="phone-pad"
