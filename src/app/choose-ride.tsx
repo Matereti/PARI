@@ -1,18 +1,43 @@
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { RideMap } from '@/components/ride-map';
-import { PrimaryButton } from '@/components/ui';
+import { Card, PrimaryButton } from '@/components/ui';
 import { Pari, Radius, Spacing } from '@/constants/theme';
 import { useBooking } from '@/context/booking-context';
+import { useSession } from '@/context/session-context';
 import { useTrips } from '@/context/trip-context';
 import { RIDE_PRODUCTS } from '@/data/rides';
-import { estimateTrip } from '@/lib/fare';
+import { fetchRoute } from '@/lib/api';
+import { estimateTrip, quoteFare } from '@/lib/fare';
 import { formatKes } from '@/lib/geo';
+import { Coordinate } from '@/lib/types';
 
 export default function ChooseRideScreen() {
+  const { session } = useSession();
   const { pickup, dropoff, product, setProduct } = useBooking();
   const { requestRide } = useTrips();
+  const [route, setRoute] = useState<Coordinate[]>([]);
+  const [distanceKm, setDistanceKm] = useState<number | null>(null);
+  const [durationMin, setDurationMin] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!dropoff) {
+      return;
+    }
+    fetchRoute(pickup.coordinate, dropoff.coordinate)
+      .then((result) => {
+        setRoute(result.coordinates);
+        setDistanceKm(result.distanceKm);
+        setDurationMin(result.durationMin);
+      })
+      .catch(() => {
+        const fallback = estimateTrip(pickup, dropoff, product);
+        setDistanceKm(fallback.distanceKm);
+        setDurationMin(fallback.durationMin);
+      });
+  }, [pickup, dropoff, product]);
 
   if (!dropoff) {
     return (
@@ -23,7 +48,10 @@ export default function ChooseRideScreen() {
     );
   }
 
-  const selected = estimateTrip(pickup, dropoff, product);
+  const selected =
+    distanceKm && durationMin
+      ? quoteFare(distanceKm, durationMin, product)
+      : estimateTrip(pickup, dropoff, product);
 
   return (
     <View style={styles.screen}>
@@ -32,6 +60,7 @@ export default function ChooseRideScreen() {
           center={pickup.coordinate}
           pickup={pickup.coordinate}
           dropoff={dropoff.coordinate}
+          route={route}
         />
       </View>
       <View style={styles.sheet}>
@@ -41,9 +70,23 @@ export default function ChooseRideScreen() {
         <Text style={styles.meta}>
           {selected.distanceKm.toFixed(1)} km · about {selected.durationMin} min
         </Text>
+        <Card style={styles.breakdown}>
+          <Text style={styles.line}>Base fare · {formatKes(selected.base)}</Text>
+          <Text style={styles.line}>Distance · {formatKes(selected.distanceFare)}</Text>
+          <Text style={styles.line}>Time · {formatKes(selected.timeFare)}</Text>
+          {selected.multiplier !== 1 ? (
+            <Text style={styles.line}>
+              {product.name} · ×{selected.multiplier.toFixed(2)}
+            </Text>
+          ) : null}
+          <Text style={styles.total}>Total · {formatKes(selected.fare)}</Text>
+        </Card>
         <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
           {RIDE_PRODUCTS.map((item) => {
-            const estimate = estimateTrip(pickup, dropoff, item);
+            const estimate =
+              distanceKm && durationMin
+                ? quoteFare(distanceKm, durationMin, item)
+                : estimateTrip(pickup, dropoff, item);
             const active = item.id === product.id;
             return (
               <Pressable
@@ -53,7 +96,7 @@ export default function ChooseRideScreen() {
                 <View style={styles.optionCopy}>
                   <Text style={styles.optionName}>{item.name}</Text>
                   <Text style={styles.optionBlurb}>
-                    {item.blurb} · {item.seats} seats · {item.etaMinutes} min
+                    {item.blurb} · {item.seats} seats
                   </Text>
                 </View>
                 <Text style={styles.price}>{formatKes(estimate.fare)}</Text>
@@ -62,9 +105,9 @@ export default function ChooseRideScreen() {
           })}
         </ScrollView>
         <PrimaryButton
-          label={`Request ${product.name}`}
+          label={`Confirm ${product.name}`}
           onPress={() => {
-            requestRide(pickup, dropoff, product);
+            requestRide(pickup, dropoff, product, session?.name ?? 'Rider');
             router.replace('/trip');
           }}
         />
@@ -75,14 +118,13 @@ export default function ChooseRideScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Pari.cream },
-  map: { height: 240 },
-  sheet: {
-    flex: 1,
-    padding: Spacing.lg,
-    gap: Spacing.sm,
-  },
+  map: { height: 260 },
+  sheet: { flex: 1, padding: Spacing.lg, gap: Spacing.sm },
   route: { color: Pari.ink, fontSize: 20, fontWeight: '800' },
-  meta: { color: Pari.muted, marginBottom: Spacing.sm },
+  meta: { color: Pari.muted },
+  breakdown: { gap: 4 },
+  line: { color: Pari.ink },
+  total: { color: Pari.ink, fontWeight: '800', marginTop: 4 },
   list: { flex: 1 },
   listContent: { gap: Spacing.sm, paddingBottom: Spacing.md },
   option: {
@@ -95,10 +137,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Pari.line,
   },
-  optionActive: {
-    borderColor: Pari.coral,
-    backgroundColor: '#FDECE8',
-  },
+  optionActive: { borderColor: Pari.coral, backgroundColor: '#FDECE8' },
   optionCopy: { flex: 1 },
   optionName: { color: Pari.ink, fontWeight: '800', fontSize: 16 },
   optionBlurb: { color: Pari.muted, marginTop: 2 },

@@ -1,39 +1,43 @@
 # PARI
 
-PARI is an original rideshare prototype built with Expo. It is inspired by the general idea of requesting a ride, then designed as its own product: name, colors, copy, ride types, and flows are original.
+PARI is an original rideshare app built with Expo. It has its own name, colors, ride types, and flows. It does not use Uber trademarks, assets, source code, or private APIs.
 
-This project does **not** use Uber trademarks, assets, source code, or private APIs.
+## What works now
 
-## Run with Expo Go
+- Expo Go on SDK 58
+- GPS pickup, with a Nairobi fallback if location is denied
+- Draggable pickup pin
+- Destination search, including OpenStreetMap place search through the PARI server
+- Road routing and ETAs through OSRM, with a straight-line fallback if routing is unavailable
+- Real-time driver offers and trip updates over WebSockets
+- GPS smoothing and route snapping
+- Fare breakdown, cash or demo wallet payment, ratings, and trip history
+- Driver mode with live location sharing
 
-Expo Go currently supports **Expo SDK 58**, which this app uses.
+If no live driver accepts within a few seconds, the server assigns a simulated nearby driver so one person can still complete a ride.
+
+## Run
 
 ```bash
 npm install
+npm run server
 npx expo start
 ```
 
-Then scan the QR code with Expo Go on your phone.
+Demo login code: `123456`.
 
-Demo sign-in:
+## Maps and keys
 
-1. Enter any name and phone number.
-2. Use verification code `123456`.
-3. Choose **Ride** or **Drive**.
+No Google Maps or Mapbox key is required for this build:
 
-Location permission is optional. If it is denied, PARI falls back to a Nairobi map center so the prototype still works.
+- Android/iOS in Expo Go use `react-native-maps`
+- Web uses OpenStreetMap tiles with Leaflet
 
-## What you can try
-
-- Request a ride: pick a destination, choose a PARI ride type, follow the mock trip, then rate it.
-- Review past trips on Activity.
-- Switch to Drive from Account, go online, accept a request, and complete a trip.
-
-Maps, matching, payments, and driver supply are simulated for local development. This is not a production dispatch or payments system.
+A production store build would still need Google Maps keys, a real payments provider, authenticated accounts, and hosted infrastructure. This repo is a working development system, not a live city-scale dispatch network.
 
 ## Project layout
 
 - `src/app` — Expo Router screens
 - `src/components` — shared UI and maps
-- `src/context` — session and trip state
-- `src/data` — mock places, ride types, and drivers
+- `src/context` — session, booking, and live trip state
+- `server` — matching, routing proxy, and WebSocket dispatch

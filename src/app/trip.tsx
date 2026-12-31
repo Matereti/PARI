@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { RideMap } from '@/components/ride-map';
 import { Card, GhostButton, PrimaryButton } from '@/components/ui';
-import { Pari, Spacing } from '@/constants/theme';
+import { Pari, Radius, Spacing } from '@/constants/theme';
 import { useTrips } from '@/context/trip-context';
 import { formatKes } from '@/lib/geo';
 
@@ -13,13 +13,16 @@ const STATUS_COPY = {
   searching: 'Finding a nearby PARI driver…',
   matched: 'Driver found. Heading your way.',
   arriving: 'Your driver is almost at pickup.',
+  arrived: 'Your driver has arrived.',
   in_progress: 'On the way to your destination.',
-  completed: 'You have arrived.',
+  completed: 'You have arrived. Choose how to pay.',
+  cancelled: 'Trip cancelled.',
 } as const;
 
 export default function TripScreen() {
-  const { activeTrip, cancelRide, completeRide } = useTrips();
+  const { activeTrip, cancelRide, completeRide, connected } = useTrips();
   const [rating, setRating] = useState(5);
+  const [payment, setPayment] = useState<'cash' | 'wallet'>('cash');
 
   if (!activeTrip) {
     return (
@@ -40,16 +43,33 @@ export default function TripScreen() {
           pickup={activeTrip.pickup.coordinate}
           dropoff={activeTrip.dropoff.coordinate}
           driver={activeTrip.driverCoordinate}
+          route={activeTrip.route}
         />
       </View>
-      <View style={styles.sheet}>
+      <ScrollView style={styles.sheet} contentContainerStyle={styles.sheetContent}>
         <Text style={styles.status}>{STATUS_COPY[activeTrip.status]}</Text>
         <Text style={styles.route}>
           {activeTrip.pickup.name} → {activeTrip.dropoff.name}
         </Text>
         <Text style={styles.meta}>
           {activeTrip.product.name} · {formatKes(activeTrip.fare)}
+          {activeTrip.etaMin ? ` · ETA ${activeTrip.etaMin} min` : ''}
+          {connected ? ' · live' : ' · offline fallback'}
         </Text>
+
+        {activeTrip.quote ? (
+          <Card style={styles.driver}>
+            <Text style={styles.meta}>Base {formatKes(activeTrip.quote.base)}</Text>
+            <Text style={styles.meta}>Distance {formatKes(activeTrip.quote.distanceFare)}</Text>
+            <Text style={styles.meta}>Time {formatKes(activeTrip.quote.timeFare)}</Text>
+            {activeTrip.quote.multiplier !== 1 ? (
+              <Text style={styles.meta}>
+                {activeTrip.product.name} ×{activeTrip.quote.multiplier.toFixed(2)}
+              </Text>
+            ) : null}
+            <Text style={styles.driverName}>Total {formatKes(activeTrip.quote.fare)}</Text>
+          </Card>
+        ) : null}
 
         {activeTrip.driver ? (
           <Card style={styles.driver}>
@@ -65,6 +85,16 @@ export default function TripScreen() {
 
         {completed ? (
           <>
+            <View style={styles.payRow}>
+              {(['cash', 'wallet'] as const).map((method) => (
+                <Pressable
+                  key={method}
+                  onPress={() => setPayment(method)}
+                  style={[styles.pay, payment === method && styles.payActive]}>
+                  <Text style={styles.payLabel}>{method === 'cash' ? 'Cash' : 'PARI Wallet'}</Text>
+                </Pressable>
+              ))}
+            </View>
             <Text style={styles.rateLabel}>How was the ride?</Text>
             <View style={styles.stars}>
               {[1, 2, 3, 4, 5].map((value) => (
@@ -74,9 +104,9 @@ export default function TripScreen() {
               ))}
             </View>
             <PrimaryButton
-              label="Done"
+              label={`Pay ${formatKes(activeTrip.fare)}`}
               onPress={async () => {
-                await completeRide(rating);
+                await completeRide(rating, payment);
                 router.replace('/(rider)/home');
               }}
             />
@@ -90,7 +120,7 @@ export default function TripScreen() {
             }}
           />
         )}
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -98,7 +128,8 @@ export default function TripScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Pari.cream },
   map: { height: 280 },
-  sheet: { flex: 1, padding: Spacing.lg, gap: Spacing.sm },
+  sheet: { flex: 1 },
+  sheetContent: { padding: Spacing.lg, gap: Spacing.sm, paddingBottom: Spacing.xl },
   status: { color: Pari.teal, fontWeight: '800', fontSize: 16 },
   route: { color: Pari.ink, fontSize: 22, fontWeight: '800' },
   meta: { color: Pari.muted },
@@ -108,6 +139,19 @@ const styles = StyleSheet.create({
   stars: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.sm },
   star: { fontSize: 32, color: Pari.line },
   starActive: { color: Pari.gold },
+  payRow: { flexDirection: 'row', gap: Spacing.sm },
+  pay: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    borderColor: Pari.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Pari.paper,
+  },
+  payActive: { borderColor: Pari.teal, backgroundColor: Pari.tealSoft },
+  payLabel: { color: Pari.ink, fontWeight: '700' },
   empty: {
     flex: 1,
     justifyContent: 'center',

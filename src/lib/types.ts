@@ -43,8 +43,21 @@ export type TripStatus =
   | 'searching'
   | 'matched'
   | 'arriving'
+  | 'arrived'
   | 'in_progress'
-  | 'completed';
+  | 'completed'
+  | 'cancelled';
+
+export type FareQuote = {
+  base: number;
+  distanceFare: number;
+  timeFare: number;
+  subtotal?: number;
+  multiplier: number;
+  fare: number;
+  distanceKm: number;
+  durationMin: number;
+};
 
 export type TripRecord = {
   id: string;
@@ -58,6 +71,7 @@ export type TripRecord = {
   driver: DriverProfile;
   rating?: number;
   role: Role;
+  paymentMethod?: string;
 };
 
 export type ActiveTrip = {
@@ -71,4 +85,7 @@ export type ActiveTrip = {
   durationMin: number;
   driver: DriverProfile | null;
   driverCoordinate: Coordinate;
+  route?: Coordinate[];
+  etaMin?: number;
+  quote?: FareQuote;
 };

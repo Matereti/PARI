@@ -33,6 +33,7 @@ export default function RiderActivityScreen() {
               </Text>
               <Text style={styles.meta}>
                 {new Date(trip.createdAt).toLocaleString()} · {trip.rating ?? '—'} stars
+                {trip.paymentMethod ? ` · ${trip.paymentMethod}` : ''}
               </Text>
             </Card>
           ))

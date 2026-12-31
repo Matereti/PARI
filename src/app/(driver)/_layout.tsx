@@ -1,11 +1,20 @@
 import { Redirect, Tabs } from 'expo-router';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { Pari } from '@/constants/theme';
 import { useSession } from '@/context/session-context';
+import { useTrips } from '@/context/trip-context';
 
 export default function DriverLayout() {
   const { session } = useSession();
+  const { connect } = useTrips();
+
+  useEffect(() => {
+    if (session) {
+      connect(session);
+    }
+  }, [session, connect]);
 
   if (!session) {
     return <Redirect href="/" />;
