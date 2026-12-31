@@ -21,9 +21,9 @@ export default function WelcomeScreen() {
     <LinearGradient colors={[Pari.coral, '#F08A62', Pari.cream]} style={styles.flex}>
       <SafeAreaView style={styles.safe}>
         <View style={styles.hero}>
-          <Text style={styles.kicker}>CITY RIDES</Text>
+          <Text style={styles.kicker}>FIJI RIDES</Text>
           <Text style={styles.brand}>PARI</Text>
-          <Text style={styles.tagline}>A calmer way to get across town.</Text>
+          <Text style={styles.tagline}>A calmer way to get across Suva.</Text>
         </View>
         <View style={styles.panel}>
           <Text style={styles.panelTitle}>Request a ride or earn on your schedule.</Text>

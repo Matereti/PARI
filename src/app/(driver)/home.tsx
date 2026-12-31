@@ -7,45 +7,46 @@ import { Card, GhostButton, PrimaryButton } from '@/components/ui';
 import { Pari, Spacing } from '@/constants/theme';
 import { useSession } from '@/context/session-context';
 import { useTrips } from '@/context/trip-context';
-import { CITY_PLACES } from '@/data/places';
-import { RIDE_PRODUCTS } from '@/data/rides';
-import { estimateTrip } from '@/lib/fare';
-import { CITY_CENTER, formatKes } from '@/lib/geo';
+import { useLiveLocation } from '@/hooks/use-live-location';
+import { formatFare } from '@/lib/geo';
 import { createId, nowIso } from '@/lib/id';
-import { Place } from '@/lib/types';
-
-type DriverPhase = 'offline' | 'online' | 'offer' | 'to_pickup' | 'on_trip';
-
-const SAMPLE_PICKUP = CITY_PLACES[0];
-const SAMPLE_DROPOFF = CITY_PLACES[1];
 
 export default function DriverHomeScreen() {
   const { session } = useSession();
-  const { addDriverTrip } = useTrips();
-  const [phase, setPhase] = useState<DriverPhase>('offline');
-  const [pickup] = useState<Place>(SAMPLE_PICKUP);
-  const [dropoff] = useState<Place>(SAMPLE_DROPOFF);
-  const product = RIDE_PRODUCTS[0];
-  const estimate = estimateTrip(pickup, dropoff, product);
+  const {
+    connected,
+    offer,
+    activeTrip,
+    setDriverOnline,
+    sendDriverLocation,
+    acceptOffer,
+    declineOffer,
+    setDriverTripStatus,
+    addDriverTrip,
+  } = useTrips();
+  const [online, setOnline] = useState(false);
+  const coordinate = useLiveLocation(online, activeTrip?.route ?? []);
 
   useEffect(() => {
-    if (phase !== 'online') {
-      return;
+    if (online) {
+      sendDriverLocation(coordinate);
     }
-    const timer = setTimeout(() => setPhase('offer'), 2200);
-    return () => clearTimeout(timer);
-  }, [phase]);
+  }, [online, coordinate, sendDriverLocation]);
 
   const finishTrip = async () => {
+    if (!activeTrip) {
+      return;
+    }
+    setDriverTripStatus('completed');
     await addDriverTrip({
       id: createId('drive'),
       createdAt: nowIso(),
-      pickup,
-      dropoff,
-      product,
-      fare: estimate.fare,
-      distanceKm: estimate.distanceKm,
-      durationMin: estimate.durationMin,
+      pickup: activeTrip.pickup,
+      dropoff: activeTrip.dropoff,
+      product: activeTrip.product,
+      fare: activeTrip.fare,
+      distanceKm: activeTrip.distanceKm,
+      durationMin: activeTrip.durationMin,
       driver: {
         id: 'self',
         name: session?.name ?? 'You',
@@ -56,51 +57,69 @@ export default function DriverHomeScreen() {
       },
       role: 'driver',
     });
-    setPhase('online');
   };
 
   return (
     <View style={styles.flex}>
       <RideMap
-        center={CITY_CENTER}
-        pickup={phase === 'offline' ? null : pickup.coordinate}
-        dropoff={phase === 'on_trip' || phase === 'to_pickup' ? dropoff.coordinate : null}
+        center={coordinate}
+        pickup={offer?.pickup.coordinate ?? activeTrip?.pickup.coordinate}
+        dropoff={activeTrip?.dropoff.coordinate}
+        driver={coordinate}
+        route={activeTrip?.route}
       />
       <SafeAreaView style={styles.overlay} pointerEvents="box-none">
         <Card style={styles.sheet}>
-          <Text style={styles.title}>
-            {phase === 'offline' ? 'You are offline' : 'PARI Drive'}
+          <Text style={styles.title}>{online ? 'PARI Drive' : 'You are offline'}</Text>
+          <Text style={styles.meta}>
+            {connected ? 'Live dispatch connected.' : 'Waiting for PARI server…'}
           </Text>
           <Text style={styles.meta}>
-            {phase === 'offline' && 'Go online to receive a demo request nearby.'}
-            {phase === 'online' && 'Looking for riders around the city centre…'}
-            {phase === 'offer' && `${pickup.name} → ${dropoff.name}`}
-            {phase === 'to_pickup' && `Head to ${pickup.name}`}
-            {phase === 'on_trip' && `Drop off at ${dropoff.name}`}
+            {!online && 'Go online to share GPS and receive nearby requests.'}
+            {online && !offer && !activeTrip && 'Looking for riders near you…'}
+            {offer && `${offer.pickup.name} → ${offer.dropoff.name}`}
+            {activeTrip?.status === 'matched' && `Head to ${activeTrip.pickup.name}`}
+            {activeTrip?.status === 'arrived' && 'Rider is boarding.'}
+            {activeTrip?.status === 'in_progress' && `Drop off at ${activeTrip.dropoff.name}`}
           </Text>
 
-          {phase === 'offer' ? (
+          {offer ? (
             <Text style={styles.fare}>
-              {formatKes(estimate.fare)} · {estimate.distanceKm.toFixed(1)} km
+              {formatFare(offer.quote.fare)} · {offer.quote.distanceKm.toFixed(1)} km
             </Text>
           ) : null}
 
-          {phase === 'offline' ? (
-            <PrimaryButton label="Go online" onPress={() => setPhase('online')} />
-          ) : null}
-          {phase === 'online' ? (
-            <GhostButton label="Go offline" onPress={() => setPhase('offline')} />
-          ) : null}
-          {phase === 'offer' ? (
+          {!online ? (
+            <PrimaryButton
+              label="Go online"
+              onPress={() => {
+                setOnline(true);
+                setDriverOnline(true, coordinate);
+              }}
+            />
+          ) : (
+            <GhostButton
+              label="Go offline"
+              onPress={() => {
+                setOnline(false);
+                setDriverOnline(false);
+              }}
+            />
+          )}
+
+          {offer ? (
             <>
-              <PrimaryButton label="Accept request" onPress={() => setPhase('to_pickup')} />
-              <GhostButton label="Decline" onPress={() => setPhase('online')} />
+              <PrimaryButton label="Accept request" onPress={acceptOffer} />
+              <GhostButton label="Decline" onPress={declineOffer} />
             </>
           ) : null}
-          {phase === 'to_pickup' ? (
-            <PrimaryButton label="Start trip" onPress={() => setPhase('on_trip')} />
+          {activeTrip?.status === 'matched' || activeTrip?.status === 'arriving' ? (
+            <PrimaryButton label="Arrived at pickup" onPress={() => setDriverTripStatus('arrived')} />
           ) : null}
-          {phase === 'on_trip' ? (
+          {activeTrip?.status === 'arrived' ? (
+            <PrimaryButton label="Start trip" onPress={() => setDriverTripStatus('in_progress')} />
+          ) : null}
+          {activeTrip?.status === 'in_progress' ? (
             <PrimaryButton label="Complete trip" onPress={finishTrip} />
           ) : null}
         </Card>

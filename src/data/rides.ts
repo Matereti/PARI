@@ -41,7 +41,7 @@ export const MOCK_DRIVERS: DriverProfile[] = [
     name: 'Amina K.',
     rating: 4.92,
     vehicle: 'Silver hatchback',
-    plate: 'KDA 214P',
+    plate: 'LR 214',
     trips: 1840,
   },
   {
@@ -49,7 +49,7 @@ export const MOCK_DRIVERS: DriverProfile[] = [
     name: 'Brian O.',
     rating: 4.88,
     vehicle: 'White sedan',
-    plate: 'KDG 903R',
+    plate: 'LT 903',
     trips: 1266,
   },
   {
@@ -57,15 +57,15 @@ export const MOCK_DRIVERS: DriverProfile[] = [
     name: 'Faith M.',
     rating: 4.96,
     vehicle: 'Blue compact SUV',
-    plate: 'KCX 441T',
+    plate: 'LV 441',
     trips: 2104,
   },
 ];
 
 export const NEARBY_CARS = [
-  { id: 'c1', latitude: -1.283, longitude: 36.821 },
-  { id: 'c2', latitude: -1.291, longitude: 36.809 },
-  { id: 'c3', latitude: -1.278, longitude: 36.812 },
-  { id: 'c4', latitude: -1.295, longitude: 36.824 },
-  { id: 'c5', latitude: -1.27, longitude: 36.818 },
+  { id: 'c1', latitude: -18.139, longitude: 178.439 },
+  { id: 'c2', latitude: -18.145, longitude: 178.446 },
+  { id: 'c3', latitude: -18.136, longitude: 178.43 },
+  { id: 'c4', latitude: -18.149, longitude: 178.441 },
+  { id: 'c5', latitude: -18.128, longitude: 178.438 },
 ];

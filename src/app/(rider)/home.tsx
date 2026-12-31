@@ -8,13 +8,14 @@ import { Card, PrimaryButton } from '@/components/ui';
 import { Pari, Radius, Spacing } from '@/constants/theme';
 import { useBooking } from '@/context/booking-context';
 import { useSession } from '@/context/session-context';
-import { NEARBY_CARS } from '@/data/rides';
-import { SAVED_PLACES } from '@/data/places';
+import { useTrips } from '@/context/trip-context';
+import { currentPlace, SAVED_PLACES } from '@/data/places';
 import { usePickupLocation } from '@/hooks/use-pickup-location';
 
 export default function RiderHomeScreen() {
   const { session } = useSession();
   const { pickup, setPickup, setDropoff } = useBooking();
+  const { nearby, connected } = useTrips();
   const location = usePickupLocation();
 
   useEffect(() => {
@@ -23,14 +24,29 @@ export default function RiderHomeScreen() {
 
   return (
     <View style={styles.flex}>
-      <RideMap center={pickup.coordinate} pickup={pickup.coordinate} nearby={NEARBY_CARS} />
+      <RideMap
+        center={pickup.coordinate}
+        pickup={pickup.coordinate}
+        nearby={nearby}
+        draggablePickup
+        onPickupDrag={(coordinate) =>
+          setPickup({
+            ...currentPlace(coordinate),
+            name: 'Pinned pickup',
+            address: 'Dragged pickup point',
+          })
+        }
+      />
       <SafeAreaView style={styles.overlay} pointerEvents="box-none">
         <View style={styles.topChip}>
           <Text style={styles.hello}>Hi {session?.name.split(' ')[0]}</Text>
-          <Text style={styles.meta}>{NEARBY_CARS.length} PARI cars nearby</Text>
+          <Text style={styles.meta}>
+            {connected ? `${nearby.length} live PARI cars` : 'Connecting to PARI…'}
+          </Text>
         </View>
         <Card style={styles.sheet}>
           <Text style={styles.sheetTitle}>Going somewhere?</Text>
+          <Text style={styles.hint}>Drag the pickup pin if you are not at the exact spot.</Text>
           <Pressable style={styles.search} onPress={() => router.push('/search')}>
             <Text style={styles.searchText}>Search a destination</Text>
           </Pressable>
@@ -71,23 +87,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Pari.line,
   },
-  hello: {
-    color: Pari.ink,
-    fontWeight: '800',
-    fontSize: 16,
-  },
-  meta: {
-    color: Pari.muted,
-    marginTop: 2,
-  },
-  sheet: {
-    gap: Spacing.md,
-  },
-  sheetTitle: {
-    color: Pari.ink,
-    fontSize: 22,
-    fontWeight: '800',
-  },
+  hello: { color: Pari.ink, fontWeight: '800', fontSize: 16 },
+  meta: { color: Pari.muted, marginTop: 2 },
+  sheet: { gap: Spacing.md },
+  sheetTitle: { color: Pari.ink, fontSize: 22, fontWeight: '800' },
+  hint: { color: Pari.muted, marginTop: -8 },
   search: {
     backgroundColor: Pari.cream,
     borderRadius: Radius.md,
@@ -95,27 +99,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: Spacing.md,
   },
-  searchText: {
-    color: Pari.muted,
-    fontSize: 16,
-  },
-  saved: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-  },
+  searchText: { color: Pari.muted, fontSize: 16 },
+  saved: { flexDirection: 'row', gap: Spacing.sm },
   savedItem: {
     flex: 1,
     backgroundColor: Pari.tealSoft,
     borderRadius: Radius.md,
     padding: Spacing.sm,
   },
-  savedName: {
-    color: Pari.teal,
-    fontWeight: '800',
-  },
-  savedAddress: {
-    color: Pari.ink,
-    fontSize: 12,
-    marginTop: 2,
-  },
+  savedName: { color: Pari.teal, fontWeight: '800' },
+  savedAddress: { color: Pari.ink, fontSize: 12, marginTop: 2 },
 });
